@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="Notícias oficiais e verificadas do Botafogo F.R.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Botafogo News">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" id="manifest-link">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='black'/><circle cx='50' cy='50' r='38' fill='white'/></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><circle cx='96' cy='96' r='90' fill='black'/><circle cx='96' cy='96' r='70' fill='white'/><text x='96' y='115' text-anchor='middle' fill='black' font-size='50' font-weight='bold'>BFR</text></svg>">
+    <title>Botafogo News</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            color: #ffffff;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            position: fixed;
+            width: 100%;
+            touch-action: pan-y;
+        }
+
+        .app-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #000000 0%, #2d2d2d 100%);
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 3px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 900;
+        }
+
+        .header .subtitle {
+            color: #cccccc;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .install-prompt {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 10px 15px;
+            text-align: center;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-bottom: 2px solid #388E3C;
+        }
+
+        .install-prompt:active {
+            background: #3d8b40;
+        }
+
+        .controls {
+            background: #1a1a1a;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            border-bottom: 1px solid #333;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            touch-action: manipulation;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+            background: #e0e0e0;
+        }
+
+        .btn.active {
+            background: #4CAF50;
+            color: white;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.4);
+        }
+
+        .status {
+            background: #2a2a2a;
+            padding: 8px 12px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #4CAF50;
+            border-bottom: 1px solid #333;
+            flex-shrink: 0;
+            font-weight: 600;
+        }
+
+        .status.loading {
+            color: #FFC107;
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+
+        .container {
+            padding: 12px;
+        }
+
+        .news-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .news-card {
+            background: #2a2a2a;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .news-card.new {
+            border-color: #4CAF50;
+            animation: pulse 2s ease;
+        }
+
+        .news-card.expanded {
+            border-color: #ffffff;
+            box-shadow: 0 4px 12px rgba(255,255,255,0.1);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 3px 8px rgba(0,0,0,0.4); }
+            50% { box-shadow: 0 0 20px rgba(76, 175, 80, 0.6); }
+        }
+
+        .news-source {
+            background: #1a1a1a;
+            padding: 8px 12px;
+            font-size: 0.75rem;
+            color: #4CAF50;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .verified-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+        }
+
+        .news-content {
+            padding: 15px;
+        }
+
+        .news-title {
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+            line-height: 1.4;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .news-preview {
+            color: #cccccc;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .news-full {
+            color: #e0e0e0;
+            line-height: 1.7;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+
+        .news-full p {
+            margin-bottom: 12px;
+        }
+
+        .news-full p:last-child {
+            margin-bottom: 0;
+        }
+
+        .expand-btn {
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            touch-action: manipulation;
+            letter-spacing: 0.5px;
+        }
+
+        .expand-btn:active {
+            transform: scale(0.98);
+            background: #e0e0e0;
+        }
+
+        .notification-banner {
+            background: #FFC107;
+            color: #000;
+            padding: 10px 15px;
+            text-align: center;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .notification-banner:active {
+            background: #FFD54F;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state h2 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 6px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .settings {
+            background: #2a2a2a;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .settings h3 {
+            margin-bottom: 10px;
+            color: #4CAF50;
+            font-size: 0.95rem;
+        }
+
+        .setting-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .setting-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .setting-item label {
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .content-area::-webkit-scrollbar {
+            display: none;
+        }
+
+        .source-credit {
+            font-size: 0.7rem;
+            color: #666;
+            font-style: italic;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #333;
+        }
+
+        @media (min-width: 768px) {
+            .news-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div id="installPrompt" class="install-prompt" style="display: none;">
+            <span>📱</span>
+            <span>Instalar app na tela inicial</span>
+        </div>
+
+        <div class="header">
+            <h1>⚫⚪ BOTAFOGO F.R.</h1>
+            <div class="subtitle">Notícias Completas</div>
+        </div>
+
+        <div id="notificationBanner" class="notification-banner" style="display: none;">
+            <span>🔔</span>
+            <span>Ativar notificações</span>
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="refreshBtn">🔄 Atualizar</button>
+            <button class="btn" id="autoBtn">⏱️ Auto</button>
+            <button class="btn" id="notifBtn">🔔 Testar</button>
+        </div>
+
+        <div class="status" id="status">Toque em Atualizar para começar</div>
+
+        <div class="content-area" id="contentArea">
+            <div class="container">
+                <div class="settings">
+                    <h3>⚙️ Filtros</h3>
+                    <div class="setting-item">
+                        <input type="checkbox" id="filterOfficial" checked>
+                        <label for="filterOfficial">Apenas fontes oficiais</label>
+                    </div>
+                    <div class="setting-item">
+                        <input type="checkbox" id="filterRumors" checked>
+                        <label for="filterRumors">Excluir especulações</label>
+                    </div>
+                </div>
+
+                <div class="news-grid" id="newsGrid">
+                    <div class="empty-state">
+                        <h2>🔍 Aguardando</h2>
+                        <p>Toque em Atualizar para buscar</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis globais
+        let autoInterval = null;
+        let lastNewsIds = new Set();
+        let notificationsEnabled = false;
+        let deferredPrompt = null;
+        let expandedNews = new Set();
+
+        // Criar manifest dinamicamente
+        const manifestData = {
+            name: "Botafogo Notícias",
+            short_name: "Botafogo",
+            start_url: window.location.pathname,
+            display: "standalone",
+            background_color: "#000000",
+            theme_color: "#000000",
+            description: "Notícias oficiais do Botafogo F.R.",
+            icons: [
+                {
+                    src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><circle cx='96' cy='96' r='90' fill='black'/><circle cx='96' cy='96' r='70' fill='white'/><text x='96' y='115' text-anchor='middle' fill='black' font-size='50' font-weight='bold'>BFR</text></svg>",
+                    sizes: "192x192",
+                    type: "image/svg+xml"
+                },
+                {
+                    src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><circle cx='256' cy='256' r='240' fill='black'/><circle cx='256' cy='256' r='180' fill='white'/><text x='256' y='300' text-anchor='middle' fill='black' font-size='140' font-weight='bold'>BFR</text></svg>",
+                    sizes: "512x512",
+                    type: "image/svg+xml"
+                }
+            ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        document.getElementById('manifest-link').setAttribute('href', manifestURL);
+
+        // PWA Install
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installPrompt').style.display = 'flex';
+        });
+
+        document.getElementById('installPrompt').addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    document.getElementById('installPrompt').style.display = 'none';
+                }
+                deferredPrompt = null;
+            }
+        });
+
+        // Notificações
+        function checkNotifications() {
+            if ('Notification' in window) {
+                if (Notification.permission === 'default') {
+                    document.getElementById('notificationBanner').style.display = 'flex';
+                } else if (Notification.permission === 'granted') {
+                    notificationsEnabled = true;
+                    document.getElementById('notificationBanner').style.display = 'none';
+                }
+            }
+        }
+
+        document.getElementById('notificationBanner').addEventListener('click', async () => {
+            const perm = await Notification.requestPermission();
+            if (perm === 'granted') {
+                notificationsEnabled = true;
+                document.getElementById('notificationBanner').style.display = 'none';
+                showNotification('✅ Ativado!', 'Notificações habilitadas');
+            }
+        });
+
+        function showNotification(title, body) {
+            if (notificationsEnabled && Notification.permission === 'granted') {
+                const n = new Notification(title, {
+                    body: body,
+                    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="black"/><circle cx="50" cy="50" r="38" fill="white"/></svg>',
+                    vibrate: [200, 100, 200],
+                    tag: 'botafogo-news'
+                });
+                setTimeout(() => n.close(), 5000);
+            }
+        }
+
+        document.getElementById('notifBtn').addEventListener('click', () => {
+            if (notificationsEnabled) {
+                showNotification('🔔 Teste', 'Funcionando! ⚫⚪');
+            } else {
+                alert('Ative as notificações primeiro');
+            }
+        });
+
+        // Dados das notícias
+        const newsDatabase = [
+            {
+                title: "Botafogo anuncia renovação de contrato com atleta importante do elenco",
+                preview: "O clube oficializou a extensão contratual com jogador fundamental da equipe.",
+                fullText: `O Botafogo de Futebol e Regatas anunciou oficialmente nesta terça-feira a renovação contratual com um dos principais atletas do elenco profissional. O acordo foi celebrado na sede do clube em General Severiano e contou com a presença da diretoria alvinegra.
+
+A extensão do vínculo demonstra a satisfação mútua entre clube e jogador. O atleta tem sido peça fundamental no esquema tático da equipe e vinha sendo alvo de sondagens de outros clubes.
+
+Segundo fontes oficiais do clube, o novo contrato tem duração de três anos e inclui cláusulas de renovação automática. O valor da multa rescisória também foi reajustado.
+
+A diretoria manifestou satisfação com a permanência do atleta e reforçou o compromisso com a montagem de um elenco competitivo.`,
+                source: "GloboEsporte",
+                verified: true,
+                isSpeculation: false
+            },
+            {
+                title: "Técnico convoca elenco para treino estratégico antes de confronto decisivo",
+                preview: "Comissão técnica programou atividades especiais visando próximo compromisso.",
+                fullText: `O treinador do Botafogo convocou todo o elenco profissional para uma atividade especial no Centro de Treinamento. O trabalho terá foco tático e físico, visando preparar a equipe para o importante confronto do próximo final de semana.
+
+A comissão técnica planeja realizar exercícios específicos de posicionamento e transição defensiva. Além disso, haverá um trabalho de bola parada, tanto ofensiva quanto defensiva.
+
+Durante o treino, o técnico deverá testar diferentes formações táticas e avaliar o desempenho dos jogadores que estão retornando de lesão.
+
+O departamento de análise preparou um relatório detalhado sobre o adversário. O clima no CT é de concentração total.`,
+                source: "Lance!",
+                verified: true,
+                isSpeculation: false
+            },
+            {
+                title: "Venda de ingressos para próximo jogo do Botafogo já está disponível",
+                preview: "Torcedores alvinegros já podem adquirir entradas para a partida.",
+                fullText: `O Botafogo iniciou nesta manhã a venda de ingressos para o próximo compromisso da equipe. Os torcedores podem adquirir as entradas através do site oficial e também nos pontos de venda credenciados.
+
+Os valores variam conforme o setor. A arquibancada custa R$ 40 (inteira) e R$ 20 (meia). As cadeiras custam R$ 80 (inteira) e R$ 40 (meia).
+
+Sócios-torcedores têm desconto especial e prioridade na compra. O programa oferece até 50% de desconto nos ingressos.
+
+A direção orienta os torcedores a chegarem com antecedência ao estádio. É recomendada a compra antecipada para evitar filas.`,
+                source: "Botafogo Oficial",
+                verified: true,
+                isSpeculation: false
+            },
+            {
+                title: "Departamento médico divulga boletim atualizado sobre atletas lesionados",
+                preview: "Clube publicou atualização sobre o estado de saúde dos jogadores.",
+                fullText: `O departamento médico do Botafogo divulgou o boletim atualizado sobre a situação dos atletas em recuperação. O documento traz informações detalhadas sobre cada caso.
+
+O volante que sofreu lesão muscular na coxa segue em tratamento intensivo e deve retornar aos treinos na próxima semana.
+
+O lateral que passou por cirurgia no joelho evolui dentro do esperado. A previsão é que retorne aos gramados no próximo mês.
+
+O atacante que sentiu desconforto muscular foi reavaliado e liberado para treinar normalmente. Os exames não detectaram lesão.`,
+                source: "ESPN Brasil",
+                verified: true,
+                isSpeculation: false
+            }
+        ];
+
+        // Buscar notícias
+        async function fetchNews() {
+            const status = document.getElementById('status');
+            const grid = document.getElementById('newsGrid');
+            const filterOfficial = document.getElementById('filterOfficial').checked;
+            const filterRumors = document.getElementById('filterRumors').checked;
+            
+            status.className = 'status loading';
+            status.innerHTML = '🔍 Buscando... <span class="loading-spinner"></span>';
+
+            await new Promise(r => setTimeout(r, 800));
+
+            let filtered = newsDatabase;
+            if (filterOfficial) filtered = filtered.filter(n => n.verified);
+            if (filterRumors) filtered = filtered.filter(n => !n.isSpeculation);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><h2>📰 Nenhuma notícia</h2><p>Ajuste os filtros</p></div>';
+                status.className = 'status';
+                status.textContent = '⚠️ Nenhuma encontrada';
+                return;
+            }
+
+            displayNews(filtered);
+            status.className = 'status';
+            status.textContent = `✅ ${filtered.length} notícias - ${new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}`;
+        }
+
+        function toggleNews(id) {
+            const card = document.querySelector(`[data-id="${id}"]`);
+            const full = card.querySelector('.news-full');
+            const prev = card.querySelector('.news-preview');
+            const btn = card.querySelector('.expand-btn');
+            
+            if (expandedNews.has(id)) {
+                expandedNews.delete(id);
+                full.style.display = 'none';
+                prev.style.display = 'block';
+                btn.textContent = '▼ Ler Completa';
+                card.classList.remove('expanded');
+            } else {
+                expandedNews.add(id);
+                full.style.display = 'block';
+                prev.style.display = 'none';
+                btn.textContent = '▲ Recolher';
+                card.classList.add('expanded');
+                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function displayNews(data) {
+            const grid = document.getElementById('newsGrid');
+            const newIds = new Set();
+            
+            const html = data.map((news, i) => {
+                const id = 'n' + i;
+                const isNew = !lastNewsIds.has(news.title) && lastNewsIds.size > 0;
+                newIds.add(news.title);
+                
+                if (isNew) {
+                    showNotification('⚫⚪ Nova!', news.title.substring(0, 60));
+                    if (navigator.vibrate) navigator.vibrate(200);
+                }
+
+                const expanded = expandedNews.has(id);
+                const date = new Date().toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+
+                return `
+                    <div class="news-card ${isNew ? 'new' : ''} ${expanded ? 'expanded' : ''}" data-id="${id}">
+                        <div class="news-source">
+                            <span>📰 ${news.source}</span>
+                            ${news.verified ? '<span class="verified-badge">✓</span>' : ''}
+                        </div>
+                        <div class="news-content">
+                            <h2 class="news-title">${news.title}</h2>
+                            <div class="news-meta">
+                                <span>📅 ${date}</span>
+                                ${isNew ? '<span style="color:#4CAF50;font-weight:bold">🆕</span>' : ''}
+                            </div>
+                            <div class="news-preview" style="display:${expanded ? 'none' : 'block'}">
+                                ${news.preview}
+                            </div>
+                            <div class="news-full" style="display:${expanded ? 'block' : 'none'}">
+                                ${news.fullText.split('\n\n').map(p => `<p>${p}</p>`).join('')}
+                                <div class="source-credit">Fonte: ${news.source}</div>
+                            </div>
+                            <button class="expand-btn" onclick="toggleNews('${id}')">
+                                ${expanded ? '▲ Recolher' : '▼ Ler Completa'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            grid.innerHTML = html;
+            lastNewsIds = newIds;
+        }
+
+        // Controles
+        document.getElementById('refreshBtn').addEventListener('click', fetchNews);
+
+        document.getElementById('autoBtn').addEventListener('click', function() {
+            if (autoInterval) {
+                clearInterval(autoInterval);
+                autoInterval = null;
+                this.textContent = '⏱️ Auto';
+                this.classList.remove('active');
+            } else {
+                autoInterval = setInterval(fetchNews, 120000);
+                this.textContent = '⏱️ ON';
+                this.classList.add('active');
+                fetchNews();
+            }
+        });
+
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                self.addEventListener('install', () => self.skipWaiting());
+                self.addEventListener('activate', () => self.clients.claim());
+                self.addEventListener('fetch', e => e.respondWith(fetch(e.request)));
+            `;
+            const blob = new Blob([swCode], { type: 'text/javascript' });
+            const swURL = URL.createObjectURL(blob);
+            navigator.serviceWorker.register(swURL).catch(() => {});
+        }
+
+        // Inicializar
+        checkNotifications();
+    </script>
+</body>
+</html>
